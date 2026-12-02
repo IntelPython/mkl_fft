@@ -9,7 +9,7 @@ CI/CD workflows and repo automation.
 - `build-with-standard-clang.yml` — standard clang compatibility checks
 - `pre-commit.yml` — lint/format checks
 - `openssf-scorecard.yml` — security scanning
-- `agent-guidance.yml` — calls the reusable repo-eval workflow of intel/dokimi: `repo scan` checks every claim in every `AGENTS.md` and in `copilot-instructions.md` (manifest `.github/dokimi/repo.yaml`) and reports in the job summary; only a broken manifest fails it, and it is not a required check
+- `agent-guidance.yml` — calls the reusable repo-eval workflow of intel/dokimi: `repo scan` checks every claim in every `AGENTS.md` and in `copilot-instructions.md` (manifest `.github/dokimi/repo.yaml`; names that are not in the tree, such as gitignored or external ones, go in `.dokimi/scan.toml`) and reports in the job summary; only a broken manifest fails it, and it is not a required check
 
 ## Policy
 - Treat workflow YAML as canonical for platform/Python matrices, except `intel-ci.yml`, whose conda matrix is `conda-recipe/conda_build_config.yaml` and whose wheel matrix is the Python classifiers in `pyproject.toml`.
