@@ -1,0 +1,6 @@
+# Names the agent guidance uses that are not tracked in this repository. dokimi's repo scan
+# lists each one it cannot find as unresolved_ignored, with the reason, and never fails on it.
+[[ignore]]
+kind = "path"
+pattern = ".asv/"
+reason = "asv results directory, created by the benchmarks and gitignored"
