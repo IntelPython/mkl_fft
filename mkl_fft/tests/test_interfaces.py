@@ -96,6 +96,7 @@ def test_scipy_rfft(norm, dtype):
 @pytest.mark.parametrize("norm", [None, "forward", "backward", "ortho"])
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
 def test_scipy_rfft2_positional_norm(norm, dtype):
+    require_scipy_fft()
     sp_fft = pytest.importorskip("scipy.fft", reason="requires scipy")
     x = np.ones((2, 2), dtype=dtype)
     result = mfi.scipy_fft.rfft2(x, None, (-2, -1), norm)
