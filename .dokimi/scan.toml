@@ -10,3 +10,8 @@ identifiers = "fail"
 kind = "path"
 pattern = ".asv/"
 reason = "asv results directory, created by the benchmarks and gitignored"
+
+[[ignore]]
+kind = "identifier"
+pattern = "warmup_time"
+reason = "asv's warmup_time benchmark attribute, which this suite leaves at its default"
