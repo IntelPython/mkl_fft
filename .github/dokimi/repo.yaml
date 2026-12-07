@@ -4,4 +4,10 @@ schema: repo_manifest.v1
 id: mkl_fft
 source: {url: https://github.com/IntelPython/mkl_fft}
 guidance:
-  globs: ["**/AGENTS.md", ".github/copilot-instructions.md"]
+  # Every instruction file a coding agent loads, after dokimi's list per agent
+  # (dokimi/repos/environment/instructions.py), and every glob of ci/guidance.py. A {a,b} brace
+  # matches when any alternative does, so the files the tree does not have yet (all but the
+  # AGENTS.md files and copilot-instructions.md today) add no "glob matches no file" warning.
+  globs:
+    - "{**/AGENTS.md,**/AGENTS.override.md,**/CLAUDE.md,**/GEMINI.md,**/SKILL.md,skills/**/*.md,.claude/rules/**/*.md,.claude/skills/**/*.md,.cursor/rules/**/*.mdc}"
+    - ".github/{copilot-instructions.md,instructions/**/*.md,agents/**/*.agent.md}"
