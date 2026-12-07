@@ -14,7 +14,10 @@ guidance:
 
   # The docs the instruction files point to for setup, build, test and CI steps. dokimi checks
   # their claims too (also_scan) without counting them as instruction files, and a missing
-  # one makes the scan incomplete, which fails the job.
+  # one makes the scan incomplete, which fails the job. The guidance does not name
+  # .github/pull_request_template.md, but every PR starts from it, and its checklist is the only
+  # place that names CHANGELOG.md.
   also_scan:
     - ci/README.md
     - benchmarks/README.md
+    - .github/pull_request_template.md
