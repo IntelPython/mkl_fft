@@ -167,6 +167,13 @@ def test_numpy_rfftn(norm, dtype):
     assert np.allclose(x, xx, atol=tol, rtol=tol)
 
 
+@pytest.mark.parametrize("func", ["rfftn", "rfft2"])
+def test_numpy_rfftn_empty_axes(func):
+    # as NumPy does since 2.6.0rc1 (numpy-gh-32973)
+    x = np.ones((3, 4))
+    assert getattr(mfi.numpy_fft, func)(x, axes=()) is x
+
+
 @pytest.mark.parametrize(
     "func",
     [

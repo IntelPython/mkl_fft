@@ -278,12 +278,28 @@ def test_rfftn_axes_subset_norm(func, dtype, axes, norm):
 
 
 # c2c axes=() is covered by test_fftnd.py::test_empty_axes and
-# ::test_empty_axes_returns_same_object; only the r2c family is missing there.
-@pytest.mark.parametrize("func", ["rfftn", "irfftn"])
+# ::test_empty_axes_returns_same_object; the real family follows here.
+@pytest.mark.parametrize("func", ["rfftn", "rfft2"])
 @pytest.mark.parametrize("norm", [None, "forward", "ortho"])
-def test_empty_axes_r2c_raises_like_numpy(func, norm):
-    """With no axes there is no last transformed axis to hold the half
-    spectrum, so both libraries raise; check the type agrees.
+def test_empty_axes_r2c_returns_input_like_numpy(func, norm):
+    """With no axes there is nothing to transform, so the input itself comes
+    back, as for fftn. NumPy does the same since 2.6.0rc1 (numpy/numpy#32973)
+    and raised IndexError before.
+    """
+    x = _make(_SHAPE_3D, "float64")
+    assert getattr(mkl_fft, func)(x, axes=(), norm=norm) is x
+    if np.lib.NumpyVersion(np.__version__) >= "2.6.0rc1":
+        assert getattr(npfft, func)(x, axes=(), norm=norm) is x
+    else:
+        with pytest.raises(IndexError):
+            getattr(npfft, func)(x, axes=(), norm=norm)
+
+
+@pytest.mark.parametrize("func", ["irfftn", "irfft2"])
+@pytest.mark.parametrize("norm", [None, "forward", "ortho"])
+def test_empty_axes_c2r_raises_like_numpy(func, norm):
+    """With no axes there is no last transformed axis to size the real
+    output, so both libraries raise; check the type agrees.
     """
     x = _make(_SHAPE_3D, "float64")
     with pytest.raises(IndexError):
