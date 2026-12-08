@@ -167,6 +167,29 @@ def test_numpy_rfftn(norm, dtype):
     assert np.allclose(x, xx, atol=tol, rtol=tol)
 
 
+@pytest.mark.parametrize(
+    "func",
+    [
+        "rfftn",
+        "rfft2",
+        "irfftn",
+        "irfft2",
+        "hfftn",
+        "hfft2",
+        "ihfftn",
+        "ihfft2",
+    ],
+)
+def test_scipy_real_nd_empty_axes(func):
+    # unlike mkl_fft.rfftn, SciPy's real transforms need at least one axis
+    require_scipy_fft()
+    sp_fft = pytest.importorskip("scipy.fft", reason="requires scipy")
+    x = np.ones((3, 4))
+    for mod in (sp_fft, mfi.scipy_fft):
+        with pytest.raises(ValueError, match="at least 1 axis"):
+            getattr(mod, func)(x, axes=())
+
+
 def _get_blacklisted_dtypes():
     bl_list = []
     for dt in ["float16", "float128", "complex256"]:
