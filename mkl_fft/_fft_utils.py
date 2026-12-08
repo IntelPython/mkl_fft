@@ -583,6 +583,10 @@ def _r2c_fftnd_impl(x, s=None, axes=None, fsc=1.0, out=None):
     a = np.asarray(x)
     no_trim = (s is None) and (axes is None)
     s, axes = _cook_nd_args(a, s, axes)
+    if len(axes) == 0:
+        # Nothing to transform: return the input itself and ignore out, as
+        # the c2c fast path does and as NumPy >= 2.6 does (numpy-gh-32973).
+        return a
     axes = [ax + a.ndim if ax < 0 else ax for ax in axes]
     la = axes[-1]
 

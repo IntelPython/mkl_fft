@@ -175,7 +175,7 @@ def _iterable_of_int(x, name=None):
 
 # copied and modified from scipy.fft._pocketfft.helper
 # https://github.com/scipy/scipy/blob/main/scipy/fft/_pocketfft/helper.py
-def _init_nd_shape_and_axes(x, shape, axes, invreal=False):
+def _init_nd_shape_and_axes(x, shape, axes, invreal=False, real=False):
     noshape = shape is None
     noaxes = axes is None
 
@@ -207,6 +207,11 @@ def _init_nd_shape_and_axes(x, shape, axes, invreal=False):
         axes = range(x.ndim)
     else:
         shape = [x.shape[a] for a in axes]
+
+    # As in SciPy, the real transforms (r2c, and c2r via invreal) need a last
+    # axis for the half spectrum; mkl_fft.rfftn itself returns its input.
+    if (real or invreal) and len(axes) == 0:
+        raise ValueError("at least 1 axis must be transformed")
 
     if noshape and invreal:
         shape[-1] = (x.shape[axes[-1]] - 1) * 2
@@ -478,7 +483,7 @@ def rfftn(
     """
     _check_plan(plan)
     x = _validate_input(x)
-    s, axes = _init_nd_shape_and_axes(x, s, axes)
+    s, axes = _init_nd_shape_and_axes(x, s, axes, real=True)
 
     with _Workers(workers):
         # Note: overwrite_x is not utilized
@@ -658,7 +663,7 @@ def ihfftn(
     _check_plan(plan)
     x = _validate_input(x)
     norm = _swap_direction(norm)
-    s, axes = _init_nd_shape_and_axes(x, s, axes)
+    s, axes = _init_nd_shape_and_axes(x, s, axes, real=True)
 
     with _Workers(workers):
         # Note: overwrite_x is not utilized

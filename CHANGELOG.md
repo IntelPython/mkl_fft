@@ -10,8 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 * `irfft` with `out=` now writes directly into `out` when the cast or zero-padded copy of a non-contiguous input has the same memory order as `out`, avoiding a temporary array and an extra copy [gh-396](https://github.com/IntelPython/mkl_fft/pull/396)
+* `rfftn` and `rfft2` with `axes=()`, in `mkl_fft` and `mkl_fft.interfaces.numpy_fft`, now return the input unchanged and ignore `out`, as `fftn` does and as NumPy does since 2.6.0rc1 ([numpy-gh-32973](https://github.com/numpy/numpy/pull/32973)), instead of raising `IndexError` [gh-422](https://github.com/IntelPython/mkl_fft/pull/422)
 
 ### Fixed
+* `rfftn`, `irfftn`, `hfftn`, `ihfftn` and their 2-D variants in `mkl_fft.interfaces.scipy_fft` now raise `ValueError` for `axes=()` as SciPy does, instead of `IndexError` [gh-422](https://github.com/IntelPython/mkl_fft/pull/422)
 * Fixed `mkl_fft.interfaces.scipy_fft.rfft2` ignoring a positional `norm` argument by matching SciPy's parameter order [gh-419](https://github.com/IntelPython/mkl_fft/pull/419)
 * Zero-padding (`n` larger than the input length along the axis) of input that is both C- and F-contiguous, such as shape `(m, 1)` padded along axis 1, now gives a C-contiguous result as NumPy does instead of a Fortran-contiguous one, so a C-ordered `out` is also written directly without a temporary copy [gh-397](https://github.com/IntelPython/mkl_fft/pull/397)
 

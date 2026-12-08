@@ -401,6 +401,20 @@ def test_empty_axes_returns_same_object(dtype, func):
     ), f"{func} with axes=() should return the same object, not a copy"
 
 
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+@pytest.mark.parametrize("norm", [None, "backward", "forward", "ortho"])
+@pytest.mark.parametrize("func", ["rfftn", "rfft2"])
+def test_empty_axes_r2c_returns_same_object(dtype, norm, func):
+    # As for c2c above, and as NumPy does since 2.6.0rc1 (numpy-gh-32973):
+    # the input itself is returned, and out is left untouched
+    x = rnd.random((3, 4)).astype(dtype)
+    out = np.zeros((3, 3), dtype=np.result_type(dtype, np.complex64))
+
+    assert getattr(mkl_fft, func)(x, axes=(), norm=norm) is x
+    assert getattr(mkl_fft, func)(x, axes=(), norm=norm, out=out) is x
+    assert not out.any()
+
+
 @pytest.mark.parametrize("sl", [np.s_[::2, ::3, ::4], np.s_[::-2, ::-3, ::-4]])
 @pytest.mark.parametrize("axes", [None, (0, 1), (1, 2)])
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
