@@ -26,7 +26,7 @@
 [build-system]
 build-backend = "mesonpy"
 requires = [
-  "meson-python>=0.13.0",
+  "meson-python>=0.18.0",
   "ninja",
   "Cython>=3.1.0",
   "numpy",
@@ -62,6 +62,7 @@ description = "MKL-based FFT transforms for NumPy arrays"
 dynamic = ["version"]
 keywords = ["DFTI", "FFT", "Fourier", "MKL"]
 license = "BSD-3-Clause"
+license-files = ["LICENSE.txt"]
 name = "mkl_fft"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10,<3.16"
