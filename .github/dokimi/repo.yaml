@@ -1,0 +1,26 @@
+# Agent guidance files that dokimi (https://github.com/intel/dokimi) checks in CI,
+# see .github/workflows/agent-guidance.yml.
+schema: repo_manifest.v1
+id: mkl_fft
+source: {url: https://github.com/IntelPython/mkl_fft}
+guidance:
+  # Every instruction file a coding agent loads, as dokimi lists them per agent (`repo inspect`):
+  # AGENTS.md, CLAUDE.md, GEMINI.md, Claude Code skills and rules, Copilot's files under .github,
+  # and the Cursor, Windsurf, Cline and Roo Code rules. A kind the tree does not have gives no
+  # "glob matches no file" warning.
+  instructions: all
+  # And every glob of ci/guidance.py, which adds the other files of a skill and skills/**/*.md.
+  # It is one {a,b} brace, which matches when any alternative does, so the kinds of files the
+  # tree does not have add no "glob matches no file" warning to every run.
+  globs:
+    - "{**/AGENTS.md,**/CLAUDE.md,.github/copilot-instructions.md,.github/instructions/**/*.md,**/SKILL.md,.claude/skills/**/*.md,skills/**/*.md}"
+
+  # The docs the instruction files point to for setup, build, test and CI steps. dokimi checks
+  # their claims too (also_scan) without counting them as instruction files, and a missing
+  # one makes the scan incomplete, which fails the job. The guidance does not name
+  # .github/pull_request_template.md, but every PR starts from it, and its checklist is the only
+  # place that names CHANGELOG.md.
+  also_scan:
+    - ci/README.md
+    - benchmarks/README.md
+    - .github/pull_request_template.md

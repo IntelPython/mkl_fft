@@ -32,7 +32,7 @@ It provides accelerated FFT transforms while aiming to preserve upstream API beh
 ## Where truth lives
 - Build/config: `pyproject.toml`, `meson.build`
 - Dependencies: `pyproject.toml`, `conda-recipe/meta.yaml`
-- CI/workflows: `.github/workflows/*.{yml,yaml}`
+- CI/workflows: `.github/workflows/*.yml`
 - Public API: `mkl_fft/__init__.py`, `mkl_fft/interfaces/` (including wrapper/patch adapter modules)
 - Tests: `mkl_fft/tests/`
 
