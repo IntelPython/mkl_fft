@@ -4,13 +4,16 @@ schema: repo_manifest.v1
 id: mkl_fft
 source: {url: https://github.com/IntelPython/mkl_fft}
 guidance:
-  # Every instruction file a coding agent loads, after dokimi's list per agent
-  # (dokimi/repos/environment/instructions.py): AGENTS.md, CLAUDE.md, GEMINI.md, skills, Claude
-  # Code and Cursor rules, and Copilot's files under .github; this covers every glob of
-  # ci/guidance.py too. It is one {a,b} brace, which matches when any alternative does, so the
-  # kinds of files the tree does not have add no "glob matches no file" warning to every run.
+  # Every instruction file a coding agent loads, as dokimi lists them per agent (`repo inspect`):
+  # AGENTS.md, CLAUDE.md, GEMINI.md, Claude Code skills and rules, Copilot's files under .github,
+  # and the Cursor, Windsurf, Cline and Roo Code rules. A kind the tree does not have gives no
+  # "glob matches no file" warning.
+  instructions: all
+  # And every glob of ci/guidance.py, which adds the other files of a skill and skills/**/*.md.
+  # It is one {a,b} brace, which matches when any alternative does, so the kinds of files the
+  # tree does not have add no "glob matches no file" warning to every run.
   globs:
-    - "{**/AGENTS.md,**/AGENTS.override.md,**/CLAUDE.md,**/GEMINI.md,**/SKILL.md,skills/**/*.md,.claude/rules/**/*.md,.claude/skills/**/*.md,.cursor/rules/**/*.mdc,.github/copilot-instructions.md,.github/instructions/**/*.md,.github/agents/**/*.agent.md}"
+    - "{**/AGENTS.md,**/CLAUDE.md,.github/copilot-instructions.md,.github/instructions/**/*.md,**/SKILL.md,.claude/skills/**/*.md,skills/**/*.md}"
 
   # The docs the instruction files point to for setup, build, test and CI steps. dokimi checks
   # their claims too (also_scan) without counting them as instruction files, and a missing
