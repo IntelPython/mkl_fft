@@ -23,6 +23,8 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+import inspect
+
 import numpy as np
 import pytest
 from numpy.testing import assert_raises
@@ -206,3 +208,32 @@ def test_axes(interface):
 )
 def test_interface_helper_functions(interface, func):
     assert hasattr(interface, func)
+
+
+def _parameters(func):
+    """Name, kind and default of each parameter of `func`, in order."""
+    return [
+        (p.name, p.kind, p.default)
+        for p in inspect.signature(func).parameters.values()
+    ]
+
+
+@pytest.mark.parametrize("name", getattr(scipy_fft, "__all__", ["fft"]))
+def test_scipy_fft_signature(name):
+    require_scipy_fft()
+    sp_fft = pytest.importorskip("scipy.fft", reason="requires scipy")
+    expected = _parameters(getattr(sp_fft, name))
+    # SciPy < 1.12 has no xp/device in fftfreq and rfftfreq
+    absent = {"xp", "device"} - {p[0] for p in expected}
+    actual = _parameters(getattr(scipy_fft, name))
+    assert [p for p in actual if p[0] not in absent] == expected
+
+
+@pytest.mark.skipif(
+    np.lib.NumpyVersion(np.__version__) < "2.0.0",
+    reason="numpy_fft has the NumPy 2 signatures (out=, device=)",
+)
+@pytest.mark.parametrize("name", mfi.numpy_fft.__all__)
+def test_numpy_fft_signature(name):
+    expected = _parameters(getattr(np.fft, name))
+    assert _parameters(getattr(mfi.numpy_fft, name)) == expected
