@@ -223,7 +223,10 @@ def test_scipy_fft_signature(name):
     require_scipy_fft()
     sp_fft = pytest.importorskip("scipy.fft", reason="requires scipy")
     expected = _parameters(getattr(sp_fft, name))
-    assert _parameters(getattr(scipy_fft, name)) == expected
+    # SciPy < 1.12 has no xp/device in fftfreq and rfftfreq
+    absent = {"xp", "device"} - {p[0] for p in expected}
+    actual = _parameters(getattr(scipy_fft, name))
+    assert [p for p in actual if p[0] not in absent] == expected
 
 
 @pytest.mark.skipif(
