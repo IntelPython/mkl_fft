@@ -1,0 +1,134 @@
+# .code-review-bot.yml for IntelPython/mkl_fft
+# Path rules only; repository-wide rules live in REVIEW.md.
+
+reviews:
+  enabled: true
+  automatic: true
+  drafts: false                   # drafts are not reviewed automatically
+  base_branches:
+    - '^master$'                  # default branch
+    - '^maintenance/'             # release branches: maintenance/X.Y.x (backports)
+  profile: chill
+
+scope:
+  exclude: []                     # no generated or lock files are committed; _vendored/ stays reviewed (path rule below)
+
+guidance:
+  path_instructions:
+    - path: 'mkl_fft/src/*'
+      instructions: >-
+        In mkl_fft/src/ (mklfft.c.src, multi_iter.h): stride and itemsize math must hold for negative strides and for
+        length-1 axes, which NumPy may give any stride. The build defines -DNDEBUG (meson.build), so asserts vanish:
+        flag an assert used as a runtime check, or one that contradicts the supported non-contiguous or reversed `out`.
+        Work the 1-D path does inside Py_BEGIN_ALLOW_THREADS (such as conj_inplace) is done inside it in the N-D path
+        too. A Coverity-only change must be a runtime no-op, like the `(void)status;` after an assert.
+    - path: 'mkl_fft/_pydfti.pyx'
+      instructions: >-
+        In mkl_fft/_pydfti.pyx: new code uses `except Exception:`, not bare `except:` (cython-lint ignores E722 for
+        this file). C error strings are decoded before they go into a message (`error_msg.decode()`). Result arrays
+        come from `_allocate_result`: F order only for F-contiguous input, C otherwise. Keep NPY_ARRAY_ENSURECOPY on
+        the casts to complex double whose result is then transformed in place: on Windows clongdouble has cdouble's
+        size, so without the flag the cast may return the caller's array and MKL writes into it. Dropping the flag is
+        safe only where the result is not transformed in place.
+    - path: 'mkl_fft/_*fft*.py'
+      instructions: >-
+        In mkl_fft/_fft_utils.py and mkl_fft/_mkl_fft.py: array-like input goes through np.asarray at the top of each
+        transform, as NumPy does. Calls with axes=() (with or without s) return or raise what the installed NumPy
+        does for that transform. Repeated axes and more than 7 axes never take the direct MKL N-D path
+        (_check_shapes_for_direct). New shape or scale logic reuses _cook_nd_args / _check_shapes_for_direct instead
+        of a near-copy.
+    - path: 'mkl_fft/interfaces/*'
+      instructions: >-
+        In mkl_fft/interfaces/_scipy_fft.py, negative `workers` count back from mkl.get_max_threads(), positive counts pass through, and
+        workers=None uses the adapter's own set_workers context, not SciPy's. _numpy_helper.py's docstring says its
+        helpers are copied from numpy.fft. In _float_utils.py the unsupported-dtype test compares with == over a list;
+        a set or frozenset lookup hashes the dtype, which raises for some dtypes and disagrees with == for others.
+    - path: 'mkl_fft/_patch_numpy.py'
+      instructions: >-
+        In mkl_fft/_patch_numpy.py: patching stays reentrant (nested patch/restore calls and context managers are
+        counted) and every change of patch state holds the module's lock. Restoring more times than patched emits
+        RuntimeWarning, tested with pytest.warns in mkl_fft/tests/test_patch.py.
+    - path: 'mkl_fft/patch.py'
+      instructions: >-
+        In mkl_fft/patch.py: install_patch, uninstall_patch and check_status print only when verbose=True and report
+        failure by raising PatchOperationError, not by sys.exit. Usage text and sys.exit stay in the
+        `if __name__ == "__main__"` block (and in __main__.py and with_patch.py, which are CLI entry code).
+    - path: 'mkl_fft/tests/*'
+      instructions: >-
+        In mkl_fft/tests/: reference results come from numpy.fft._pocketfft or another independent source, not from
+        numpy.fft, which Intel NumPy may patch to mkl_fft. Tests that use mfi.scipy_fft call require_scipy_fft()
+        first; importorskip("scipy.fft") alone raises AttributeError where mkl-service is absent. Those skips are
+        right where mkl-service is absent; ci/test.py, not the tests, fails when SciPy and mkl-service are installed but
+        mkl_fft.interfaces.scipy_fft does not import, so keep that check when changing either. New test files carry the Intel BSD copyright header with
+        the current year.
+    - path: 'meson.build'
+      instructions: >-
+        In meson.build: `cc = meson.get_compiler('c')` is not dead code; removing it caused runtime crashes (most
+        notably with Intel clang), as the comment above it says. -DMKL_LINK=sdl is deliberate and changes only in its
+        own PR. RPATH takes one -Wl,-rpath argument per path; macOS does not split a colon-joined list.
+    - path: 'pyproject.toml'
+      instructions: >-
+        In pyproject.toml: [project].dependencies does not list mkl; ci/build.py adds the wheels' mkl requirement from
+        [tool.gh-ci] pin-compatible. A new Python version is a
+        classifier here plus a line in conda-recipe/conda_build_config.yaml; together they set the intel-ci.yml
+        matrices. A raised Cython minimum is raised too in conda-recipe/meta.yaml (host), AGENTS.md, README.md and the
+        `cython>=` installs of build-with-clang.yml, build-with-standard-clang.yml and build_pip.yml; coverity.yml
+        pins an exact Cython on purpose. Keep compile-args "-v" and the Linux -Wl,--disable-new-dtags, which keeps
+        RPATH so LD_LIBRARY_PATH cannot override the mkl wheel.
+    - path: 'conda-recipe/*'
+      instructions: >-
+        In conda-recipe/: the numpy floor under run: in meta.yaml matches pyproject.toml, and numpy stays out of
+        ignore_run_exports so numpy's run_exports add the upper bound. build.sh and bld.bat keep -Ccompile-args=-v.
+        conda_build_config.yaml keeps c_compiler_version pinned on Linux (unpinned, gcc 16 made the packages need
+        libgcc >=16), and its python: list stays one version per line without selectors, as ci/matrix.py parses it.
+    - path: '.github/workflows/*'
+      instructions: >-
+        In .github/workflows/: every `uses:` is pinned to a full commit SHA with a version comment, checkouts set
+        persist-credentials: false, and permissions stay at what each job needs. In matrices, variants of one Python
+        version (3.14 and 3.14t) are separate include rows; also listing the version in the base list folds them into
+        one job. A change to intel-ci.yml updates what ci/README.md says about it. A Python version dropped from a
+        matrix is named in the PR description, since pyproject.toml may still declare it.
+    - path: 'ci/*'
+      instructions: >-
+        In ci/: each script's docstring says what it runs on (a conda package or a wheel) and which tools it needs
+        (hooks.py: conda, conda-package-handling, ruamel.yaml), and ci/README.md says the same. ci/README.md also
+        says which config.yml sections intel-ci.yml does not read (workflow, artifacts, benchmark) and that they are
+        for running outside that workflow.
+    - path: 'benchmarks/*'
+      instructions: >-
+        In benchmarks/: the physical core count comes from psutil.cpu_count(logical=False), not Linux-only APIs. No
+        internal or innersource references. benchmarks/requirements.txt matches the benchmark extra in pyproject.toml
+        except two known differences (mkl-service only in the file, asv only in the extra); flag new drift only. A
+        change to the thread default in benchmarks/benchmarks/__init__.py or to the warmup in a setup says that past
+        results are no longer comparable.
+    - path: '_vendored/*.py'
+      instructions: >-
+        In _vendored/ (conv_template.py and process_src_template.py, which meson.build runs to generate mklfft.c from
+        mklfft.c.src): flag any edit that is not an upstream sync; such a PR says how the generated source was
+        rebuilt and tested.
+
+conversation:
+  ask: true
+  learnings: true
+
+approval:
+  enabled: false                  # INACTIVE: the policy below is ready, not live.
+  classes: [docs]
+  max_changed_lines: 200
+  never_paths:
+    - '.github/*'
+    - 'ci/*'
+    - 'conda-recipe/*'
+    - 'meson.build'
+    - 'pyproject.toml'
+    - '.pre-commit-config.yaml'
+    - 'mkl_fft/src/*'
+    - 'mkl_fft/*.pyx'
+    - '_vendored/*'
+    - 'mkl_fft/_version.py'
+    - 'CHANGELOG.md'
+  skip_authors:
+    - 'dependabot[bot]'
+    - 'github-actions[bot]'
+  outside_contributors: false
+  self_resolved_threads: false
