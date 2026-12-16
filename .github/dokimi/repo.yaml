@@ -5,11 +5,12 @@ id: mkl_fft
 source: {url: https://github.com/IntelPython/mkl_fft}
 guidance:
   # Every instruction file a coding agent loads, as dokimi lists them per agent (`repo inspect`):
-  # AGENTS.md, CLAUDE.md, GEMINI.md, Claude Code skills and rules, Copilot's files under .github,
-  # and the Cursor, Windsurf, Cline and Roo Code rules. A kind the tree does not have gives no
-  # "glob matches no file" warning.
+  # AGENTS.md, CLAUDE.md, GEMINI.md, the Claude Code and Codex skills (every Markdown file of
+  # one), Claude Code rules, Copilot's files under .github, and the Cursor, Windsurf, Cline and
+  # Roo Code rules. A kind the tree does not have gives no "glob matches no file" warning.
   instructions: all
-  # And every glob of ci/guidance.py, which adds the other files of a skill and skills/**/*.md.
+  # And every glob of ci/guidance.py, which adds skills/**/*.md, a SKILL.md outside the skill
+  # directories of .claude/, .codex/ and .agents/, and any .md under .github/instructions/.
   # It is one {a,b} brace, which matches when any alternative does, so the kinds of files the
   # tree does not have add no "glob matches no file" warning to every run.
   globs:
