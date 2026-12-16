@@ -5,6 +5,9 @@ name: Check agent guidance (dokimi)
 # and in the docs it lists to scan as well, against the tree, with no model and no secrets.
 # `repo validate` fails the job on a broken manifest, and `repo scan` on a failed claim or an
 # incomplete scan; the scan report goes to the job summary. Unresolved claims do not fail it.
+# On a pull request, the scan of the base commit is the baseline (scan-baseline: base): only a
+# failed claim the pull request brings fails the job, and a claim that resolved at the base and
+# no longer does counts as one. A push to master or a manual run fails on every failed claim.
 
 on:
   push:
@@ -31,3 +34,4 @@ jobs:
     with:
       manifest: .github/dokimi/repo.yaml
       scan-fail-on: fail
+      scan-baseline: base
