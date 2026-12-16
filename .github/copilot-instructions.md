@@ -41,6 +41,6 @@ Higher-precedence file overrides lower-precedence context.
 - Tests: `mkl_fft/tests/`
 
 ## Intel-specific constraints
-- Build-time MKL: `mkl-devel`; runtime MKL integration via `mkl-service`
+- Build-time MKL: `mkl-devel`; runtime MKL control via `mkl-service`, an optional dependency that only `mkl_fft.interfaces.scipy_fft` needs
 - Performance claims require reproducible benchmark context
 - Do not introduce ISA-specific assumptions outside explicit build configuration

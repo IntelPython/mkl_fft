@@ -20,7 +20,7 @@ It provides accelerated FFT transforms while aiming to preserve upstream API beh
 ## Build/runtime basics
 - Build system: `pyproject.toml` + `meson.build`
 - Build deps: `cython>=3.1.0`, `numpy`, `mkl-devel`, `meson-python`, `cmake`, `ninja`
-- Runtime deps: `numpy`, `mkl-service`
+- Runtime deps: `numpy`; SciPy and `mkl-service` are optional (the `scipy_interface` extra), needed only by `mkl_fft.interfaces.scipy_fft`
 
 ## Development guardrails
 - Preserve NumPy/SciPy FFT API compatibility unless change is explicitly requested.
