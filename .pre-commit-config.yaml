@@ -46,13 +46,13 @@ repos:
     - tomli
 
 - repo: https://github.com/psf/black
-  rev: 26.10.1
+  rev: 26.12.0
   hooks:
   - id: black
     exclude: "_vendored/conv_template.py"
 
 - repo: https://github.com/pre-commit/mirrors-clang-format
-  rev: v23.1.5
+  rev: v23.1.8
   hooks:
   - id: clang-format
     args: ["-i"]
@@ -70,7 +70,7 @@ repos:
     args: ["--config=.flake8"]
     additional_dependencies:
       - flake8-docstrings==1.7.0
-      - flake8-bugbear==26.11.22
+      - flake8-bugbear==26.12.18
 
 - repo: https://github.com/pycqa/isort
   rev: 9.0.2
@@ -85,7 +85,7 @@ repos:
     types: [pyi]
 
 - repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
-  rev: v2.16.0
+  rev: v2.17.0
   hooks:
   - id: pretty-format-toml
     args: [--autofix]
