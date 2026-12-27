@@ -1,0 +1,27 @@
+# Agent guidance files that dokimi (https://github.com/intel/dokimi) checks in CI,
+# see .github/workflows/agent-guidance.yml.
+schema: repo_manifest.v1
+id: mkl_fft
+source: {url: https://github.com/IntelPython/mkl_fft}
+# No build_systems: dokimi detects pytest from the tracked test_*.py files and pre-commit from
+# .pre-commit-config.yaml, so the pytest commands in the guidance are checked too.
+guidance:
+  # Every instruction file dokimi knows a coding agent to load, the ones `dokimi repo inspect`
+  # lists: AGENTS.md, CLAUDE.md, GEMINI.md, Claude Code and Codex skills, the rules of Claude
+  # Code, Cursor and other agents, and Copilot's files under .github. A kind of file the tree does
+  # not have adds no warning.
+  instructions: all
+
+  # The settings file the scan must have read: a change that deletes or moves it makes the scan
+  # incomplete, which fails the job, instead of scanning with dokimi's weaker defaults.
+  scan_config: .github/dokimi/scan.toml
+
+  # The docs the instruction files point to for setup, build, test and CI steps. dokimi checks
+  # their claims too (also_scan) without counting them as instruction files, and a missing
+  # one makes the scan incomplete, which fails the job. The guidance does not name
+  # .github/pull_request_template.md, but every PR starts from it. CHANGELOG.md, which it names, is
+  # left out on purpose: see the [[unscanned]] entry of scan.toml.
+  also_scan:
+    - ci/README.md
+    - benchmarks/README.md
+    - .github/pull_request_template.md
