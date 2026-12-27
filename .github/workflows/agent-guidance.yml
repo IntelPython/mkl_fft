@@ -5,9 +5,10 @@ name: Check agent guidance (dokimi)
 # and in the docs it lists to scan as well, against the tree, with no model and no secrets.
 # `repo validate` fails the job on a broken manifest, and `repo scan` on a failed claim or an
 # incomplete scan; the scan report goes to the job summary. Unresolved claims do not fail it.
-# On a pull request, the scan of the base commit is the baseline (scan-baseline: base): only a
-# failed claim the pull request brings fails the job, and a claim that resolved at the base and
-# no longer does counts as one. A push to master or a manual run fails on every failed claim.
+# The scan of the commit before the change is the baseline (scan-baseline: base), so a claim that
+# resolved there and no longer does counts as a failed one. On a pull request, only a failed claim
+# the pull request brings fails the job. On a push to master, every failed claim does, which catches
+# two pull requests that pass apart and break a claim together. A manual run has no baseline.
 
 on:
   push:
@@ -30,7 +31,7 @@ jobs:
       contents: read # needed to clone the repo
 
     # One pin: the workflow installs the dokimi of its own commit. Bump it by hand (Dependabot skips dokimi)
-    uses: intel/dokimi/.github/workflows/repo-eval.yml@9e17b6252964e36b68a3eacb749db3d144a33df8 # main, 2026-12-16
+    uses: intel/dokimi/.github/workflows/repo-eval.yml@30217e447c26b988a912d7c72e1ddf6839a32d49 # main, 2026-12-26
     with:
       manifest: .github/dokimi/repo.yaml
       scan-fail-on: fail
