@@ -20,3 +20,9 @@ reason = "asv results directory, created by the benchmarks and gitignored"
 kind = "identifier"
 pattern = "warmup_time"
 reason = "asv's warmup_time benchmark attribute, which this suite leaves at its default"
+
+# A doc the scanned files name that the scan leaves out on purpose; without an entry, each run
+# lists it as named by the guidance and not scanned.
+[[unscanned]]
+path = "CHANGELOG.md"
+reason = "release history, which names what the tree had at the time"
