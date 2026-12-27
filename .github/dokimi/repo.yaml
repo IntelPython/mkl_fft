@@ -3,18 +3,14 @@
 schema: repo_manifest.v1
 id: mkl_fft
 source: {url: https://github.com/IntelPython/mkl_fft}
+# No build_systems: dokimi detects pytest from the tracked test_*.py files and pre-commit from
+# .pre-commit-config.yaml, so the pytest commands in the guidance are checked too.
 guidance:
-  # Every instruction file a coding agent loads, as dokimi lists them per agent (`repo inspect`):
-  # AGENTS.md, CLAUDE.md, GEMINI.md, the Claude Code and Codex skills (every Markdown file of
-  # one), Claude Code rules, Copilot's files under .github, and the Cursor, Windsurf, Cline and
-  # Roo Code rules. A kind the tree does not have gives no "glob matches no file" warning.
+  # Every instruction file dokimi knows a coding agent to load, the ones `dokimi repo inspect`
+  # lists: AGENTS.md, CLAUDE.md, GEMINI.md, Claude Code and Codex skills, the rules of Claude
+  # Code, Cursor and other agents, and Copilot's files under .github. A kind of file the tree does
+  # not have adds no warning.
   instructions: all
-  # And every glob of ci/guidance.py, which adds skills/**/*.md, a SKILL.md outside the skill
-  # directories of .claude/, .codex/ and .agents/, and any .md under .github/instructions/.
-  # It is one {a,b} brace, which matches when any alternative does, so the kinds of files the
-  # tree does not have add no "glob matches no file" warning to every run.
-  globs:
-    - "{**/AGENTS.md,**/CLAUDE.md,.github/copilot-instructions.md,.github/instructions/**/*.md,**/SKILL.md,.claude/skills/**/*.md,skills/**/*.md}"
 
   # The docs the instruction files point to for setup, build, test and CI steps. dokimi checks
   # their claims too (also_scan) without counting them as instruction files, and a missing
